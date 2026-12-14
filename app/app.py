@@ -362,8 +362,23 @@ elif page == "Upload & Analyze":
                 st.error(st.session_state["error"])
             else:
                 img, res = st.session_state["img"], st.session_state["res"]
+                not_xray = not res.get("is_xray", True)
                 for w in res["warnings"]:
                     st.warning(f"⚠️ Image check: {w}")
+
+                if not_xray:
+                    st.image(img, caption="Uploaded image", width=350)
+                    st.error("⛔ **This does not look like a chest X-ray. No diagnosis is given.** "
+                             "The model can only classify chest X-rays. Nothing was added to the worklist.")
+                    if st.button("It is a chest X-ray: add anyway"):
+                        try:
+                            st.session_state["saved"] = save_case(img, res)
+                            st.rerun()
+                        except auth.AuthError as e:
+                            st.error(str(e))
+                    if st.session_state["saved"]:
+                        st.success(f"Saved as case #{st.session_state['saved']}.")
+                    st.stop()
 
                 col1, col2 = st.columns(2)
                 col1.image(img, caption="Original", width="stretch")
@@ -417,13 +432,16 @@ elif page == "Upload & Analyze":
                 try:
                     img = load_image(f.name, f.getvalue())
                     res = analyze(img)
-                    row.update({"AI prediction": show(res["class"]),
-                                "confidence": res["confidence"],
-                                "urgency": db.urgency_score(res["probabilities"])})
-                    if res["warnings"]:
-                        row["result"] = "⛔ held: may not be a chest X-ray (not added)"
+                    if not res.get("is_xray", True):
+                        row["result"] = "Not a chest X-ray (held, not added)"
                     else:
-                        row["result"] = f"✅ added as case #{save_case(img, res)}"
+                        row.update({"AI prediction": show(res["class"]),
+                                    "confidence": res["confidence"],
+                                    "urgency": db.urgency_score(res["probabilities"])})
+                        if res["warnings"]:
+                            row["result"] = "⛔ held: may not be a chest X-ray (not added)"
+                        else:
+                            row["result"] = f"✅ added as case #{save_case(img, res)}"
                 except (InvalidImageError, auth.AuthError) as e:
                     row["result"] = f"❌ {e}"
                 except Exception as e:                  # one bad file must not stop the batch
