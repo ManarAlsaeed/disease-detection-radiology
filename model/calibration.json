@@ -1,0 +1,5 @@
+{
+  "model": "efficientnet_b0",
+  "temperature": 1.2446,
+  "fitted_on": "validation"
+}

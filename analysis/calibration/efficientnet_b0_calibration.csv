@@ -1,0 +1,5 @@
+set,calibration,log_loss,brier,ECE,accuracy,mean_confidence
+validation (fit),before,0.1433,0.076,0.0158,0.953,0.9628
+validation (fit),after,0.1384,0.0755,0.0092,0.953,0.9502
+test (not used),before,0.1231,0.0653,0.0135,0.9548,0.9655
+test (not used),after,0.1209,0.0651,0.0079,0.9548,0.9533

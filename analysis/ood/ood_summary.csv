@@ -1,0 +1,4 @@
+group,n,flagged,flagged_share,median_score
+validation (in-distribution),3167,16,0.0051,1306.4
+test (in-distribution),3167,14,0.0044,1307.0
+not_xray,26,26,1.0,7301.1
