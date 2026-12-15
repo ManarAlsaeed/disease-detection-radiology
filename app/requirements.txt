@@ -13,3 +13,6 @@ grad-cam==1.5.7
 tqdm==4.70.1
 streamlit==1.68.0
 qrcode==8.2
+
+# Persistent authentication database (Supabase PostgreSQL)
+psycopg[binary]==3.2.9
