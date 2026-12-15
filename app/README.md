@@ -130,7 +130,15 @@ environment variable `XRAY_AUTH=1`, which the online demo uses:
 - The model file is not in GitHub: it is downloaded once from `MODEL_URL` (a Hugging Face
   model repo) by `inference.ensure_checkpoint()`.
 - Secrets (App -> Settings -> Secrets): see `deploy/streamlit_cloud/secrets.toml.example`
-  (`XRAY_AUTH=1`, `APP_ONLY=1`, `MODEL_URL`, `PUBLIC_URL`).
+  (`XRAY_AUTH=1`, `DATABASE_URL`, `APP_ONLY=1`, `MODEL_URL`, `PUBLIC_URL`).
+- With `DATABASE_URL` set to the Supabase PostgreSQL Session Pooler URI, account credentials
+  (salted PBKDF2 hashes) and phone tokens are stored in Supabase and survive Streamlit Cloud
+  restarts/sleep. Without it, local development uses SQLite. The hosted app deliberately fails
+  at startup if `XRAY_AUTH=1` but `DATABASE_URL` is missing; it must never silently use the
+  temporary Streamlit filesystem for public accounts.
+- The current migration makes **accounts and tokens** persistent. The worklist cases and their
+  uploaded image/heatmap files still use the existing local SQLite/filesystem storage and are
+  not yet persistent across cloud restarts. Do not upload real patient images or personal data.
 - Streamlit Cloud runs only Streamlit, so the separate phone page is not used there
   (`APP_ONLY=1`): the phone opens the same site, logs in, and uploads (camera) in
   **Upload & Analyze**.
