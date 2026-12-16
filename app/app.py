@@ -16,9 +16,14 @@ import theme
 from inference import (InvalidImageError, analyze, ask_result, explain_result, load_image,
                        make_report, result_from_case)
 
+
 st.set_page_config(page_title="Chest X-ray Assistant", page_icon="🩻", layout="wide")
 theme.apply_theme()
 auth.init_auth()
+
+# Initialize the SQLite database used for radiology cases
+db.init_db()
+
 
 # Display names are for the screen only; code and database keep the exact class strings
 # (docs/interfaces.md v0.2, section 1).
